@@ -1,0 +1,56 @@
+# One Caddy instance serves all 5 static sites, each on its own port.
+# Reach them at http://YOUR_VPS_IP:8001 ... :8005
+#
+# Shared defaults for every site below.
+(static) {
+	encode gzip zstd
+	file_server
+	try_files {path} {path}/ /index.html
+	header {
+		# basic hardening
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+:8001 {
+	root * /srv/site1
+	import static
+}
+
+:8002 {
+	root * /srv/site2
+	import static
+}
+
+:8003 {
+	root * /srv/site3
+	import static
+}
+
+:8004 {
+	root * /srv/site4
+	import static
+}
+
+:8005 {
+	root * /srv/site5
+	import static
+}
+
+# ── Later, when you have domains ──────────────────────────────
+# Delete the :800x blocks above and use host-based routing instead.
+# Caddy then provisions Let's Encrypt TLS automatically (needs ports
+# 80 + 443 open and DNS A-records pointing at the VPS):
+#
+# site1.example.com {
+# 	root * /srv/site1
+# 	import static
+# }
+# site2.example.com {
+# 	root * /srv/site2
+# 	import static
+# }
+# ...
